@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Return Book')}"></head>
+<body>
+<nav th:replace="~{layout :: navbar('return')}"></nav>
+
+<main class="container pb-5 page-enter">
+    <div class="row g-4">
+        <div class="col-12 col-lg-5">
+            <div th:replace="~{layout :: alerts}"></div>
+
+            <div class="lib-card overflow-hidden">
+                <div class="lib-card-header">
+                    <div class="lib-eyebrow mb-1"><i class="bi bi-arrow-return-left"></i><span>Check-in Desk</span></div>
+                    <h1 class="h3 mb-0">Return a Book</h1>
+                </div>
+                <div class="p-4">
+                    <form id="return-book-form" th:action="@{/books/return}" method="post">
+                        <div class="mb-4">
+                            <label for="return-isbn-input" class="form-label">Book ISBN *</label>
+                            <input id="return-isbn-input" type="text" name="isbn" class="form-control font-mono-code"
+                                   th:value="${isbn}" placeholder="e.g. 978-0132350884" required>
+                            <div class="form-text" style="color: var(--ink-soft);">
+                                Returning a borrowed book adds +1 to the borrower's Library Score.
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button id="return-submit-btn" type="submit" class="btn btn-lib-primary">
+                                <i class="bi bi-box-arrow-in-left me-1"></i>Confirm Return
+                            </button>
+                            <a id="return-cancel-btn" class="btn btn-lib-outline" th:href="@{/books}">Back</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-7">
+            <div class="lib-card overflow-hidden">
+                <div class="lib-card-header d-flex justify-content-between align-items-center">
+                    <h2 class="h5 mb-0">Currently Borrowed</h2>
+                    <span class="status-pill status-borrowed" th:text="${#lists.size(borrowedBooks)} + ' out'">0 out</span>
+                </div>
+                <div class="p-0">
+                    <div th:if="${#lists.isEmpty(borrowedBooks)}" class="p-4 text-center" style="color: var(--ink-soft);">
+                        All catalog books are currently on the shelves.
+                    </div>
+                    <div th:if="${!#lists.isEmpty(borrowedBooks)}" class="table-responsive">
+                        <table id="borrowed-books-table" class="table lib-table align-middle mb-0">
+                            <thead>
+                            <tr>
+                                <th>ISBN</th>
+                                <th>Title</th>
+                                <th>Borrowed By</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="book : ${borrowedBooks}">
+                                <td><span class="isbn-chip" th:text="${book.isbn}">ISBN</span></td>
+                                <td class="fw-semibold" th:text="${book.name}">Title</td>
+                                <td>
+                                    <a class="text-decoration-none fw-semibold" style="color: var(--accent);"
+                                       th:href="@{/users/profile(username=${book.borrowedBy})}"
+                                       th:text="'@' + ${book.borrowedBy}">@alice</a>
+                                </td>
+                                <td class="text-end">
+                                    <form th:id="'quick-return-form-' + ${book.isbn}" th:action="@{/books/return}" method="post" class="d-inline">
+                                        <input th:id="'quick-return-isbn-' + ${book.isbn}" type="hidden" name="isbn" th:value="${book.isbn}">
+                                        <button th:id="'quick-return-btn-' + ${book.isbn}" type="submit"
+                                                class="btn btn-sm btn-lib-primary">Return</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{layout :: scripts}"></th:block>
+</body>
+</html>

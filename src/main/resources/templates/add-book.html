@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Add Book')}"></head>
+<body>
+<nav th:replace="~{layout :: navbar('add-book')}"></nav>
+
+<main class="container pb-5 page-enter">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-7">
+            <div th:replace="~{layout :: alerts}"></div>
+
+            <div class="lib-card overflow-hidden">
+                <div class="lib-card-header">
+                    <div class="lib-eyebrow mb-1"><i class="bi bi-journal-plus"></i><span>Catalog Entry</span></div>
+                    <h1 class="h3 mb-0">Add a New Book</h1>
+                </div>
+                <div class="p-4">
+                    <form id="add-book-form" th:action="@{/books/add}" th:object="${bookForm}" method="post" novalidate>
+                        <div class="mb-3">
+                            <label for="book-isbn-input" class="form-label">ISBN *</label>
+                            <input id="book-isbn-input" type="text" th:field="*{isbn}"
+                                   class="form-control font-mono-code" th:classappend="${#fields.hasErrors('isbn')} ? ' is-invalid'"
+                                   placeholder="e.g. 978-0132350884" required>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('isbn')}" th:errors="*{isbn}"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="book-name-input" class="form-label">Book Title *</label>
+                            <input id="book-name-input" type="text" th:field="*{name}"
+                                   class="form-control" th:classappend="${#fields.hasErrors('name')} ? ' is-invalid'"
+                                   placeholder="e.g. Clean Code" required>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="book-author-input" class="form-label">Author *</label>
+                            <input id="book-author-input" type="text" th:field="*{author}"
+                                   class="form-control" th:classappend="${#fields.hasErrors('author')} ? ' is-invalid'"
+                                   placeholder="e.g. Robert C. Martin" required>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('author')}" th:errors="*{author}"></div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-12 col-md-6">
+                                <label for="book-pages-input" class="form-label">Number of Pages *</label>
+                                <input id="book-pages-input" type="number" min="1" th:field="*{numberOfPages}"
+                                       class="form-control" th:classappend="${#fields.hasErrors('numberOfPages')} ? ' is-invalid'"
+                                       placeholder="e.g. 464" required>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('numberOfPages')}" th:errors="*{numberOfPages}"></div>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label for="book-publish-date-input" class="form-label">Publish Date</label>
+                                <input id="book-publish-date-input" type="date" th:field="*{publishDate}"
+                                       class="form-control" th:classappend="${#fields.hasErrors('publishDate')} ? ' is-invalid'">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('publishDate')}" th:errors="*{publishDate}"></div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="book-description-input" class="form-label">Description</label>
+                            <textarea id="book-description-input" rows="3" th:field="*{description}"
+                                      class="form-control" placeholder="Short summary of the book"></textarea>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button id="add-book-submit-btn" type="submit" class="btn btn-lib-primary">
+                                <i class="bi bi-check2 me-1"></i>Save to Catalog
+                            </button>
+                            <a id="add-book-cancel-btn" class="btn btn-lib-outline" th:href="@{/books}">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{layout :: scripts}"></th:block>
+</body>
+</html>

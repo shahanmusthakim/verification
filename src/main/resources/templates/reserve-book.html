@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Reserve Book')}"></head>
+<body>
+<nav th:replace="~{layout :: navbar('reserve')}"></nav>
+
+<main class="container pb-5 page-enter">
+    <div class="row g-4">
+        <div class="col-12 col-lg-5">
+            <div th:replace="~{layout :: alerts}"></div>
+
+            <div class="lib-card overflow-hidden">
+                <div class="lib-card-header">
+                    <div class="lib-eyebrow mb-1"><i class="bi bi-bookmark-check"></i><span>Checkout Slip</span></div>
+                    <h1 class="h3 mb-0">Reserve a Book</h1>
+                </div>
+                <div class="p-4">
+                    <form id="reserve-book-form" th:action="@{/books/reserve}" method="post">
+                        <div class="mb-3">
+                            <label for="reserve-isbn-input" class="form-label">Book ISBN *</label>
+                            <input id="reserve-isbn-input" type="text" name="isbn" class="form-control font-mono-code"
+                                   th:value="${isbn}" placeholder="e.g. 978-0132350884" required>
+                        </div>
+                        <div class="mb-4">
+                            <label for="reserve-username-input" class="form-label">Reader Username *</label>
+                            <input id="reserve-username-input" type="text" name="username" class="form-control"
+                                   th:value="${username}" placeholder="e.g. alice" required>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button id="reserve-submit-btn" type="submit" class="btn btn-lib-forest">
+                                <i class="bi bi-bookmark-check me-1"></i>Confirm Reservation
+                            </button>
+                            <a id="reserve-cancel-btn" class="btn btn-lib-outline" th:href="@{/books}">Back</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-7">
+            <div class="lib-card overflow-hidden">
+                <div class="lib-card-header d-flex justify-content-between align-items-center">
+                    <h2 class="h5 mb-0">Available on Shelves</h2>
+                    <span class="status-pill status-available" th:text="${#lists.size(availableBooks)} + ' ready'">0 ready</span>
+                </div>
+                <div class="p-0">
+                    <div th:if="${#lists.isEmpty(availableBooks)}" class="p-4 text-center" style="color: var(--ink-soft);">
+                        No books are currently available for reservation.
+                    </div>
+                    <div th:if="${!#lists.isEmpty(availableBooks)}" class="table-responsive">
+                        <table id="available-books-table" class="table lib-table align-middle mb-0">
+                            <thead>
+                            <tr>
+                                <th>ISBN</th>
+                                <th>Title</th>
+                                <th>Author</th>
+                                <th class="text-end">Pick</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="book : ${availableBooks}">
+                                <td><span class="isbn-chip" th:text="${book.isbn}">ISBN</span></td>
+                                <td class="fw-semibold" th:text="${book.name}">Title</td>
+                                <td class="small" style="color: var(--ink-soft);" th:text="${book.author}">Author</td>
+                                <td class="text-end">
+                                    <a th:id="'select-available-book-' + ${book.isbn}"
+                                       class="btn btn-sm btn-lib-outline"
+                                       th:href="@{/books/reserve(isbn=${book.isbn})}">Select</a>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{layout :: scripts}"></th:block>
+</body>
+</html>

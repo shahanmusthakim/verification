@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('User Profile')}"></head>
+<body>
+<nav th:replace="~{layout :: navbar('profile')}"></nav>
+
+<main class="container pb-5 page-enter">
+    <div th:replace="~{layout :: alerts}"></div>
+
+    <div class="row g-4">
+        <div class="col-12 col-lg-4">
+            <div class="lib-card overflow-hidden mb-3">
+                <div class="lib-card-header">
+                    <h1 class="h5 mb-0">Find Reader Profile</h1>
+                </div>
+                <div class="p-3">
+                    <form id="user-profile-search-form" th:action="@{/users/profile}" method="get">
+                        <div class="mb-3">
+                            <label for="profile-username-input" class="form-label">Username</label>
+                            <input id="profile-username-input" type="text" name="username" class="form-control"
+                                   th:value="${searchedUsername}" placeholder="e.g. alice" required>
+                        </div>
+                        <button id="profile-search-btn" type="submit" class="btn btn-lib-forest w-100">
+                            <i class="bi bi-search me-1"></i>View Profile
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="lib-card overflow-hidden" th:if="${!#lists.isEmpty(allUsers)}">
+                <div class="lib-card-header py-2">
+                    <h2 class="h6 mb-0">Registered Readers</h2>
+                </div>
+                <div class="list-group list-group-flush">
+                    <a th:each="u : ${allUsers}"
+                       th:id="'quick-profile-link-' + ${u.username}"
+                       th:href="@{/users/profile(username=${u.username})}"
+                       class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+                       style="background: transparent; border-color: #eee8da;">
+                        <span class="fw-medium" th:text="'@' + ${u.username}">@alice</span>
+                        <span class="status-pill status-available" th:text="'Score: ' + ${u.libraryScore}">Score: 0</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-8">
+            <div th:if="${userProfile != null}" id="user-profile-card" class="lib-card overflow-hidden">
+                <div class="lib-card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="reader-avatar"
+                             th:text="${#strings.substring(userProfile.firstName, 0, 1) + #strings.substring(userProfile.lastName, 0, 1)}">
+                            AS
+                        </div>
+                        <div>
+                            <h2 id="profile-full-name" class="h4 mb-0"
+                                th:text="${userProfile.firstName + ' ' + userProfile.lastName}">Alice Smith</h2>
+                            <div class="small" style="color: var(--ink-soft);">
+                                @<span id="profile-username" th:text="${userProfile.username}">alice</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="score-seal">
+                        <div class="text-uppercase" style="font-size: 0.65rem; letter-spacing: 0.08em; color: var(--gold);">
+                            Library Score
+                        </div>
+                        <div id="profile-library-score" class="fs-4 fw-bold font-serif"
+                             th:text="${userProfile.libraryScore}">0</div>
+                    </div>
+                </div>
+
+                <div class="p-4">
+                    <div class="row g-3 mb-4">
+                        <div class="col-12 col-md-6">
+                            <div class="p-3 rounded-3" style="background: var(--paper);">
+                                <div class="small text-uppercase fw-bold" style="color: var(--ink-soft); font-size: 0.72rem;">Email</div>
+                                <div id="profile-email" class="fw-medium mt-1" th:text="${userProfile.email}">alice@example.com</div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <div class="p-3 rounded-3" style="background: var(--paper);">
+                                <div class="small text-uppercase fw-bold" style="color: var(--ink-soft); font-size: 0.72rem;">Phone</div>
+                                <div id="profile-phone" class="fw-medium mt-1" th:text="${userProfile.phoneNumber}">+1-555-010-1001</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h3 class="h6 text-uppercase fw-bold mb-3" style="color: var(--ink-soft); letter-spacing: 0.06em;">
+                        Currently Borrowed Books
+                    </h3>
+                    <div th:if="${#lists.isEmpty(borrowedBooks)}" class="p-3 rounded-3 text-center" style="background: var(--paper); color: var(--ink-soft);">
+                        This reader has no active borrowed books.
+                    </div>
+                    <div th:if="${!#lists.isEmpty(borrowedBooks)}" class="table-responsive">
+                        <table id="profile-borrowed-books-table" class="table lib-table align-middle mb-0">
+                            <thead>
+                            <tr>
+                                <th>ISBN</th>
+                                <th>Title</th>
+                                <th>Author</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="book : ${borrowedBooks}">
+                                <td><span class="isbn-chip" th:text="${book.isbn}">ISBN</span></td>
+                                <td class="fw-semibold" th:text="${book.name}">Title</td>
+                                <td class="small" style="color: var(--ink-soft);" th:text="${book.author}">Author</td>
+                                <td class="text-end">
+                                    <form th:id="'profile-return-form-' + ${book.isbn}" th:action="@{/books/return}" method="post" class="d-inline">
+                                        <input th:id="'profile-return-isbn-' + ${book.isbn}" type="hidden" name="isbn" th:value="${book.isbn}">
+                                        <button th:id="'profile-return-btn-' + ${book.isbn}" type="submit"
+                                                class="btn btn-sm btn-lib-primary">Return</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div th:if="${userProfile == null and (searchedUsername == null or searchedUsername.isEmpty())}"
+                 class="lib-card p-4 text-center" style="color: var(--ink-soft);">
+                <i class="bi bi-person-vcard fs-2 d-block mb-2"></i>
+                Enter a username on the left or pick a registered reader to view their profile and Library Score.
+            </div>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{layout :: scripts}"></th:block>
+</body>
+</html>
