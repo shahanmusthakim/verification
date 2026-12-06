@@ -1,0 +1,11 @@
+isbn,name,author,description,publishDate,numberOfPages
+978-0132350884,Clean Code,Robert C. Martin,A handbook of agile software craftsmanship.,2008-08-01,464
+978-0134685991,Effective Java,Joshua Bloch,Best practices for the Java platform.,2018-01-06,412
+978-0201633610,Design Patterns,Erich Gamma,Elements of reusable object-oriented software.,1994-10-31,395
+978-0134757599,Refactoring,Martin Fowler,Improving the design of existing code.,2018-11-20,448
+978-0135957059,The Pragmatic Programmer,David Thomas,Your journey to mastery 20th anniversary edition.,2019-09-13,352
+978-0321125217,Domain-Driven Design,Eric Evans,Tackling complexity in the heart of software.,2003-08-30,560
+978-0596007126,Head First Design Patterns,Eric Freeman,A brain-friendly guide to object-oriented patterns.,2004-10-25,694
+978-0321146533,Test Driven Development,Kent Beck,By example guide to TDD and refactoring.,2002-11-18,240
+978-0131177055,Working Effectively with Legacy Code,Michael Feathers,Strategies for testing and changing existing code.,2004-09-22,456
+978-0262033848,Introduction to Algorithms,Thomas H. Cormen,Comprehensive textbook on algorithms and data structures.,2009-07-31,1312

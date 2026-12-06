@@ -69,8 +69,7 @@ class ServiceAssertionsTest {
     @Test
     @DisplayName("reserveBook with blank username throws ValidationException before reaching fail()")
     void reserveBook_blankUsername_triggersValidationExceptionBeforeFailGuard() {
-        // VIVA: fail() inside try/catch ensures the test fails immediately if the
-        // expected exception is NOT thrown.
+
         try {
             bookService.reserveBook("978-0132350884", "   ");
             fail("This line must not be reached because blank username must throw ValidationException");
