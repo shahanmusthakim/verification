@@ -19,10 +19,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-/**
- * Parameterized tests for {@link UserService} using @ValueSource, @CsvSource,
- * and @CsvFileSource.
- */
 @Tag("parameterized")
 @DisplayName("Stage 2: UserService Parameterized Tests")
 class UserParameterizedTest {
@@ -63,7 +59,6 @@ class UserParameterizedTest {
             String email,
             boolean expectedValid
     ) {
-        // VIVA: @CsvSource runs multiple input combinations + expected result from a compact inline table.
         CreateUserRequest request = CreateUserRequest.builder()
                 .username("alice")
                 .firstName("Alice")

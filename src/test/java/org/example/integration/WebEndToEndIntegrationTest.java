@@ -46,13 +46,11 @@ class WebEndToEndIntegrationTest {
     @Test
     @DisplayName("HTML workflow: register user -> add book -> reserve -> return -> verify profile score & dashboard")
     void fullHtmlWebFlow_persistsAcrossPagesAndUpdatesDashboard() throws Exception {
-        // 1. Dashboard starts empty
         mockMvc.perform(get("/"))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("totalBooks", 0L))
                 .andExpect(model().attribute("totalUsers", 0L));
 
-        // 2. Register user via HTML form
         mockMvc.perform(post("/users/register")
                         .param("username", "alice")
                         .param("firstName", "Alice")
@@ -63,7 +61,6 @@ class WebEndToEndIntegrationTest {
                 .andExpect(redirectedUrl("/users/profile?username=alice"))
                 .andExpect(flash().attributeExists("successMessage"));
 
-        // 3. Add book via HTML form
         mockMvc.perform(post("/books/add")
                         .param("isbn", "978-0132350884")
                         .param("name", "Clean Code")
@@ -73,20 +70,17 @@ class WebEndToEndIntegrationTest {
                 .andExpect(redirectedUrl("/books"))
                 .andExpect(flash().attributeExists("successMessage"));
 
-        // 4. Book appears in catalog as AVAILABLE
         mockMvc.perform(get("/books").param("query", "clean"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Clean Code")))
                 .andExpect(content().string(containsString("AVAILABLE")));
 
-        // 5. Reserve book via HTML form
         mockMvc.perform(post("/books/reserve")
                         .param("isbn", "978-0132350884")
                         .param("username", "alice"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/books"));
 
-        // 6. User profile shows borrowed book and score 0
         mockMvc.perform(get("/users/profile").param("username", "alice"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Alice Smith")))
@@ -94,19 +88,16 @@ class WebEndToEndIntegrationTest {
                 .andExpect(content().string(containsString(
                         "id=\"profile-library-score\" class=\"fs-4 fw-bold font-serif\">0</div>")));
 
-        // 7. Return book via HTML form
         mockMvc.perform(post("/books/return").param("isbn", "978-0132350884"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/books"));
 
-        // 8. Profile now shows score 1 and no active borrowed books
         mockMvc.perform(get("/users/alice"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString(
                         "id=\"profile-library-score\" class=\"fs-4 fw-bold font-serif\">1</div>")))
                 .andExpect(content().string(containsString("This reader has no active borrowed books.")));
 
-        // 9. Dashboard reflects final persisted counts
         mockMvc.perform(get("/"))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("totalBooks", 1L))

@@ -20,12 +20,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
-/**
- * Demonstrates exception, type, fail-guard, and non-throwing assertions on
- * {@link BookService}, {@link UserService} (guard clauses before any repository
- * call),
- * and the five custom domain exceptions.
- */
 @Tag("assertions")
 @DisplayName("Stage 1: Service Guard-Clause & Exception Assertions")
 class ServiceAssertionsTest {

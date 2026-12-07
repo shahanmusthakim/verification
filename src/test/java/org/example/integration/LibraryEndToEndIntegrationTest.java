@@ -64,7 +64,6 @@ class LibraryEndToEndIntegrationTest {
     @Test
     @DisplayName("Full REST lifecycle: register user & book -> reserve -> reject duplicate reserve -> return -> score +1")
     void fullCirculationLifecycle_updatesStatusAndLibraryScore() throws Exception {
-        // 1. Register user
         mockMvc.perform(post("/api/users")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -79,7 +78,6 @@ class LibraryEndToEndIntegrationTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.libraryScore").value(0));
 
-        // 2. Register book
         mockMvc.perform(post("/api/books")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -93,7 +91,6 @@ class LibraryEndToEndIntegrationTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.status").value("AVAILABLE"));
 
-        // 3. Reserve book
         mockMvc.perform(post("/api/books/978-0132350884/reserve")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"username\": \"alice\"}"))
@@ -101,19 +98,16 @@ class LibraryEndToEndIntegrationTest {
                 .andExpect(jsonPath("$.status").value("BORROWED"))
                 .andExpect(jsonPath("$.borrowedBy").value("alice"));
 
-        // 4. Attempting a second reservation fails with 409 Conflict
         mockMvc.perform(post("/api/books/978-0132350884/reserve")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"username\": \"alice\"}"))
                 .andExpect(status().isConflict());
 
-        // 5. Return book
         mockMvc.perform(post("/api/books/978-0132350884/return"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("AVAILABLE"))
                 .andExpect(jsonPath("$.borrowedBy").doesNotExist());
 
-        // 6. Verify user's libraryScore incremented to 1
         mockMvc.perform(get("/api/users/alice"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.libraryScore").value(1));

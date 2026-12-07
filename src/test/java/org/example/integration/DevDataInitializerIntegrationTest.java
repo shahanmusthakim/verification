@@ -31,7 +31,6 @@ class DevDataInitializerIntegrationTest {
         assertEquals(2L, userService.countUsers());
         assertEquals(5L, bookService.countBooks());
 
-        // Running again must not duplicate seeded rows
         devDataInitializer.run();
 
         assertEquals(2L, userService.countUsers());

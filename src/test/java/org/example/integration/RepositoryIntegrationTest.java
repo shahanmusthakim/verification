@@ -83,7 +83,6 @@ class RepositoryIntegrationTest {
             int firstReserve = bookRepository.reserveIfAvailable("978-0132350884", "alice");
             assertEquals(1, firstReserve);
 
-            // Second reserve on same book must affect 0 rows
             int secondReserve = bookRepository.reserveIfAvailable("978-0132350884", "bob");
             assertEquals(0, secondReserve);
 
@@ -94,7 +93,6 @@ class RepositoryIntegrationTest {
             int returnedRows = bookRepository.returnIfBorrowed("978-0132350884");
             assertEquals(1, returnedRows);
 
-            // Second return on already available book must affect 0 rows
             assertEquals(0, bookRepository.returnIfBorrowed("978-0132350884"));
 
             Book returned = bookRepository.findById("978-0132350884").orElseThrow();
