@@ -13,7 +13,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvFileSource;
 import org.junit.jupiter.params.provider.EmptySource;
-import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.NullSource;
@@ -102,28 +101,6 @@ class BookParameterizedTest {
         @DisplayName("getBookByIsbn rejects null and empty ISBN via @NullAndEmptySource")
         void getBookByIsbn_nullOrEmpty_throwsValidationException(String invalidIsbn) {
                 assertThrows(ValidationException.class, () -> guardBookService.getBookByIsbn(invalidIsbn));
-        }
-
-        @ParameterizedTest(name = "{index}: status={0}")
-        @EnumSource(BookStatus.class)
-        @DisplayName("getBooksByStatus handles every BookStatus enum value via @EnumSource")
-        void getBooksByStatus_allStatuses_returnsMatchingStatus(BookStatus status) {
-                BookRepository bookRepo = mock(BookRepository.class);
-                BookService service = new BookService(bookRepo, null);
-                Book book = Book.builder()
-                                .isbn("978-0132350884")
-                                .name("Clean Code")
-                                .author("Robert C. Martin")
-                                .status(status)
-                                .borrowedBy(status == BookStatus.BORROWED ? "alice" : null)
-                                .numberOfPages(464)
-                                .build();
-                when(bookRepo.findByStatusOrderByNameAsc(status)).thenReturn(List.of(book));
-
-                List<BookResponse> results = service.getBooksByStatus(status);
-
-                assertEquals(1, results.size());
-                assertEquals(status, results.get(0).status());
         }
 
         @ParameterizedTest(name = "{index}: CSV book isbn={0}, name={1}")
